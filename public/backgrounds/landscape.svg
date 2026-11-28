@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3a2144"/>
+      <stop offset="42%" stop-color="#7b3a63"/>
+      <stop offset="72%" stop-color="#d9736b"/>
+      <stop offset="100%" stop-color="#f2a15c"/>
+    </linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5b3350"/>
+      <stop offset="100%" stop-color="#2c1b2c"/>
+    </linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#241828"/>
+      <stop offset="100%" stop-color="#120c18"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.78" r="0.5">
+      <stop offset="0%" stop-color="#ffe6b0" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#ffe6b0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#dawn)"/>
+  <circle cx="960" cy="820" r="520" fill="url(#glow)"/>
+  <g fill="#ffd9a0" opacity="0.75">
+    <circle cx="240" cy="180" r="3"/><circle cx="520" cy="120" r="2"/><circle cx="880" cy="220" r="2.5"/>
+    <circle cx="1320" cy="140" r="3"/><circle cx="1660" cy="240" r="2"/><circle cx="1080" cy="90" r="2"/>
+  </g>
+  <path d="M0 640 L260 470 L520 620 L820 420 L1120 610 L1420 450 L1700 600 L1920 520 L1920 1080 L0 1080 Z" fill="url(#far)" opacity="0.9"/>
+  <path d="M0 780 L300 620 L620 760 L960 600 L1300 750 L1600 640 L1920 740 L1920 1080 L0 1080 Z" fill="url(#near)"/>
+  <path d="M0 900 L340 800 L720 890 L1100 810 L1480 900 L1920 830 L1920 1080 L0 1080 Z" fill="#0d0912"/>
+  <g stroke="#ffc98a" stroke-opacity="0.35" stroke-width="3" fill="none">
+    <path d="M0 900 L340 800 L720 890 L1100 810 L1480 900 L1920 830"/>
+  </g>
+  <g fill="#0b0810">
+    <path d="M420 900 L470 660 L520 900 Z"/>
+    <path d="M470 700 L380 760 L470 740 Z"/>
+    <path d="M470 720 L565 780 L470 758 Z"/>
+    <path d="M1500 890 L1545 640 L1590 890 Z"/>
+    <path d="M1545 690 L1455 750 L1545 730 Z"/>
+    <path d="M1545 710 L1640 770 L1545 748 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d4a63"/>
+      <stop offset="45%" stop-color="#123243"/>
+      <stop offset="100%" stop-color="#070d13"/>
+    </linearGradient>
+    <linearGradient id="cable" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff8a3d"/>
+      <stop offset="100%" stop-color="#b8420f"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.62" r="0.42">
+      <stop offset="0%" stop-color="#ffd39b" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#ff7a18" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#dusk)"/>
+  <circle cx="960" cy="700" r="420" fill="url(#sun)"/>
+  <rect y="660" width="1920" height="420" fill="#081018" opacity="0.85"/>
+  <g stroke="#0e1b25" stroke-width="26" fill="none" stroke-linecap="round">
+    <path d="M-40 300 C 420 470, 1500 470, 1960 300"/>
+    <path d="M-40 356 C 420 546, 1500 546, 1960 356"/>
+  </g>
+  <g stroke="url(#cable)" stroke-width="7" fill="none" stroke-linecap="round">
+    <path d="M-40 300 C 420 470, 1500 470, 1960 300"/>
+    <path d="M-40 356 C 420 546, 1500 546, 1960 356"/>
+  </g>
+  <g stroke="#0a1219" stroke-width="12" fill="none">
+    <path d="M-40 410 C 420 640, 1500 640, 1960 410"/>
+  </g>
+  <g stroke="#0a1219" stroke-width="12">
+    <path d="M120 760 V240"/>
+    <path d="M1800 760 V240"/>
+  </g>
+  <g stroke="#ffb066" stroke-opacity="0.5" stroke-width="3" fill="none">
+    <path d="M120 760 V240"/>
+    <path d="M1800 760 V240"/>
+  </g>
+  <g fill="#0b141c">
+    <rect x="300" y="700" width="130" height="380"/>
+    <rect x="520" y="730" width="160" height="350"/>
+    <rect x="760" y="690" width="120" height="390"/>
+    <rect x="980" y="720" width="170" height="360"/>
+    <rect x="1240" y="700" width="140" height="380"/>
+    <rect x="1480" y="735" width="180" height="345"/>
+  </g>
+  <g fill="#ffc27a" opacity="0.45">
+    <rect x="322" y="730" width="12" height="18"/><rect x="352" y="730" width="12" height="18"/><rect x="382" y="730" width="12" height="18"/>
+    <rect x="322" y="780" width="12" height="18"/><rect x="352" y="830" width="12" height="18"/>
+    <rect x="544" y="760" width="12" height="18"/><rect x="578" y="810" width="12" height="18"/><rect x="612" y="760" width="12" height="18"/>
+    <rect x="1006" y="750" width="12" height="18"/><rect x="1042" y="800" width="12" height="18"/><rect x="1078" y="750" width="12" height="18"/>
+    <rect x="1506" y="765" width="12" height="18"/><rect x="1544" y="815" width="12" height="18"/><rect x="1582" y="765" width="12" height="18"/>
+  </g>
+</svg>

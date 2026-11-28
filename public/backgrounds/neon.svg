@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a0f2e"/>
+      <stop offset="55%" stop-color="#100a1e"/>
+      <stop offset="100%" stop-color="#06040c"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a1b47"/>
+      <stop offset="100%" stop-color="#0a0713"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#night)"/>
+  <g opacity="0.85">
+    <rect x="120" y="120" width="200" height="560" fill="#150e26"/>
+    <rect x="360" y="240" width="170" height="440" fill="#180f2a"/>
+    <rect x="1400" y="180" width="190" height="500" fill="#150e26"/>
+    <rect x="1630" y="300" width="160" height="380" fill="#180f2a"/>
+  </g>
+  <g fill="#d946ef" opacity="0.55">
+    <rect x="150" y="160" width="16" height="24"/><rect x="196" y="160" width="16" height="24"/><rect x="242" y="220" width="16" height="24"/>
+    <rect x="150" y="280" width="16" height="24"/><rect x="242" y="340" width="16" height="24"/><rect x="196" y="400" width="16" height="24"/>
+    <rect x="386" y="280" width="16" height="24"/><rect x="440" y="340" width="16" height="24"/><rect x="386" y="460" width="16" height="24"/>
+    <rect x="1430" y="220" width="16" height="24"/><rect x="1476" y="280" width="16" height="24"/><rect x="1522" y="220" width="16" height="24"/>
+    <rect x="1660" y="340" width="16" height="24"/><rect x="1706" y="400" width="16" height="24"/><rect x="1752" y="340" width="16" height="24"/>
+  </g>
+  <g stroke="#8b5cf6" stroke-opacity="0.7" stroke-width="4" fill="none">
+    <path d="M0 760 H1920"/>
+    <path d="M700 760 L940 1080"/>
+    <path d="M1220 760 L980 1080"/>
+  </g>
+  <path d="M0 760 H1920 V1080 H0 Z" fill="url(#road)"/>
+  <g fill="#e879f9" opacity="0.75">
+    <rect x="930" y="790" width="60" height="16" rx="6"/>
+    <rect x="912" y="860" width="96" height="20" rx="8"/>
+    <rect x="888" y="950" width="144" height="24" rx="10"/>
+  </g>
+  <g stroke="#22d3ee" stroke-width="3" stroke-opacity="0.6" fill="none">
+    <path d="M0 700 C 300 640, 700 660, 960 700"/>
+    <path d="M960 700 C 1220 740, 1620 760, 1920 700"/>
+  </g>
+  <rect y="680" width="1920" height="120" fill="#0a0616" opacity="0.6"/>
+</svg>
