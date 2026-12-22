@@ -1,9 +1,13 @@
 import { useMemo, useState } from "react";
-import { ListMusic, Plus, Trash2 } from "lucide-react";
+import { ListMusic, Music2, Play, Plus, Search, Trash2, X } from "lucide-react";
 import { useLibraryStore } from "../../store/libraryStore";
+import { usePlayerStore } from "../../store/playerStore";
 import { addToPlaylist, createPlaylist, deletePlaylist, removeFromPlaylist } from "../../lib/tauri";
 import { useT } from "../../lib/i18n";
 import { TrackRow } from "../Library/TrackRow";
+import { CoverArt } from "../CoverArt";
+
+type SortKey = "recent" | "name" | "count";
 
 export function Playlists() {
   const t = useT();
@@ -12,16 +16,52 @@ export function Playlists() {
   const selectedPlaylistId = useLibraryStore((s) => s.selectedPlaylistId);
   const setSelectedPlaylist = useLibraryStore((s) => s.setSelectedPlaylist);
   const applyLibrary = useLibraryStore((s) => s.applyLibrary);
-  const [name, setName] = useState("");
-  const [addId, setAddId] = useState("");
+  const playTrack = usePlayerStore((s) => s.playTrack);
 
-  const selected = playlists.find((p) => p.id === selectedPlaylistId) ?? playlists[0];
+  const [name, setName] = useState("");
+  const [playlistQuery, setPlaylistQuery] = useState("");
+  const [trackQuery, setTrackQuery] = useState("");
+  const [sort, setSort] = useState<SortKey>("recent");
+  const [addOpen, setAddOpen] = useState(false);
+
+  const selected = playlists.find((p) => p.id === selectedPlaylistId) ?? playlists[0] ?? null;
+
+  const visiblePlaylists = useMemo(() => {
+    const q = playlistQuery.trim().toLowerCase();
+    let list = playlists.filter((p) => !q || p.name.toLowerCase().includes(q));
+    list = [...list].sort((a, b) => {
+      if (sort === "name") return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+      if (sort === "count") return b.trackIds.length - a.trackIds.length || b.createdAt - a.createdAt;
+      return b.createdAt - a.createdAt;
+    });
+    return list;
+  }, [playlists, playlistQuery, sort]);
+
   const listed = useMemo(() => {
     if (!selected) return [];
     return selected.trackIds
-      .map((id) => tracks.find((t) => t.id === id))
+      .map((id) => tracks.find((tr) => tr.id === id))
       .filter((track): track is NonNullable<typeof track> => Boolean(track));
   }, [selected, tracks]);
+
+  const filteredListed = useMemo(() => {
+    const q = trackQuery.trim().toLowerCase();
+    if (!q) return listed;
+    return listed.filter((track) =>
+      [track.title, track.artist, track.album].some((v) => v.toLowerCase().includes(q)),
+    );
+  }, [listed, trackQuery]);
+
+  const addCandidates = useMemo(() => {
+    if (!selected) return [];
+    const q = trackQuery.trim().toLowerCase();
+    return tracks
+      .filter((track) => !selected.trackIds.includes(track.id))
+      .filter((track) =>
+        !q || [track.title, track.artist, track.album].some((v) => v.toLowerCase().includes(q)),
+      )
+      .slice(0, 30);
+  }, [tracks, selected, trackQuery]);
 
   const onCreate = async () => {
     const trimmed = name.trim();
@@ -33,12 +73,26 @@ export function Playlists() {
     setName("");
   };
 
+  const playAll = () => {
+    if (!listed.length) return;
+    playTrack(listed[0], listed);
+  };
+
+  const coverFor = (trackIds: string[]) => {
+    for (const id of trackIds) {
+      const tr = tracks.find((t) => t.id === id);
+      if (tr?.coverPath) return tr.coverPath;
+    }
+    return null;
+  };
+
   return (
     <section className="flex h-full animate-fadein">
-      <div className="flex w-[270px] shrink-0 flex-col border-r border-white/8 p-5">
+      <div className="flex w-[300px] shrink-0 flex-col border-r border-white/8 p-5">
         <p className="text-[10px] uppercase tracking-[0.22em] text-accent">{t("playlists.kicker")}</p>
         <h1 className="mb-4 mt-1 text-2xl font-bold tracking-tight text-white">{t("playlists.title")}</h1>
-        <div className="mb-4 flex gap-2">
+
+        <div className="mb-3 flex gap-2">
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -46,7 +100,7 @@ export function Playlists() {
               if (event.key === "Enter") void onCreate();
             }}
             placeholder={t("playlists.new")}
-            className="min-w-0 flex-1 rounded-xl border border-white/8 bg-black/35 px-3 py-2 text-sm text-white outline-none focus:border-accent"
+            className="min-w-0 flex-1 rounded-xl border border-white/8 bg-black/35 px-3 py-2 text-sm text-white outline-none transition focus:border-accent"
           />
           <button
             type="button"
@@ -58,22 +112,72 @@ export function Playlists() {
             <Plus className="h-4 w-4" />
           </button>
         </div>
-        <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
-          {playlists.map((playlist) => (
+
+        <div className="relative mb-3">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/35" />
+          <input
+            value={playlistQuery}
+            onChange={(e) => setPlaylistQuery(e.target.value)}
+            placeholder={t("playlists.search")}
+            className="w-full rounded-xl border border-white/8 bg-black/25 py-2 pl-8 pr-3 text-xs text-white outline-none transition focus:border-white/20"
+          />
+        </div>
+
+        <div className="mb-3 flex items-center gap-1">
+          {([
+            ["recent", t("playlists.sortRecent")],
+            ["name", t("playlists.sortName")],
+            ["count", t("playlists.sortCount")],
+          ] as const).map(([key, label]) => (
             <button
-              key={playlist.id}
+              key={key}
               type="button"
-              onClick={() => setSelectedPlaylist(playlist.id)}
-              className={`press flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition ${
-                selected?.id === playlist.id
-                  ? "bg-white/10 text-white"
-                  : "text-white/55 hover:bg-white/5 hover:text-white"
+              onClick={() => setSort(key)}
+              className={`press rounded-full px-2.5 py-1 text-[10px] transition ${
+                sort === key ? "bg-white/12 text-white" : "text-white/45 hover:bg-white/5 hover:text-white/80"
               }`}
             >
-              <span className="truncate">{playlist.name}</span>
-              <span className="text-xs text-sc-muted">{playlist.trackIds.length}</span>
+              {label}
             </button>
           ))}
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
+          {visiblePlaylists.length === 0 ? (
+            <p className="px-2 py-6 text-center text-xs text-white/35">
+              {playlists.length === 0 ? t("playlists.empty") : t("playlists.noMatch")}
+            </p>
+          ) : (
+            visiblePlaylists.map((playlist) => {
+              const active = (selected?.id ?? null) === playlist.id;
+              const cover = coverFor(playlist.trackIds);
+              return (
+                <button
+                  key={playlist.id}
+                  type="button"
+                  onClick={() => setSelectedPlaylist(playlist.id)}
+                  className={`press group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition ${
+                    active ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/5 hover:text-white"
+                  }`}
+                >
+                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-white/5">
+                    {cover ? (
+                      <CoverArt coverPath={cover} alt={playlist.name} className="h-full w-full" />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <Music2 className="h-4 w-4 text-white/25" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-medium">{playlist.name}</div>
+                    <div className="text-[11px] text-white/40">{t("playlists.count", { count: playlist.trackIds.length })}</div>
+                  </div>
+                  {active && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />}
+                </button>
+              );
+            })
+          )}
         </div>
       </div>
 
@@ -81,63 +185,128 @@ export function Playlists() {
         {!selected ? (
           <div className="surface rounded-2xl border-dashed px-6 py-16 text-center">
             <ListMusic className="mx-auto h-7 w-7 text-white/20" />
-            <p className="mt-3 text-sm text-sc-muted">{t("playlists.empty")}</p>
+            <p className="mt-3 text-sm text-sc-muted">{t("playlists.pick")}</p>
           </div>
         ) : (
           <>
-            <div className="mb-5 flex items-end justify-between gap-3">
-              <div>
-                <h2 className="text-2xl font-bold text-white">{selected.name}</h2>
-                <p className="text-sm text-sc-muted">{t("playlists.count", { count: listed.length })}</p>
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+              <div className="flex min-w-0 items-center gap-4">
+                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-white/5 shadow-card">
+                  {coverFor(selected.trackIds) ? (
+                    <CoverArt coverPath={coverFor(selected.trackIds)} alt={selected.name} className="h-full w-full" />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-accent/30 to-white/5">
+                      <ListMusic className="h-6 w-6 text-white/40" />
+                    </div>
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-white/40">{t("playlists.kicker")}</p>
+                  <h2 className="truncate text-2xl font-bold text-white">{selected.name}</h2>
+                  <p className="text-sm text-sc-muted">{t("playlists.count", { count: listed.length })}</p>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => void deletePlaylist(selected.id).then(applyLibrary)}
-                className="press inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/70 hover:bg-white/10 hover:text-white"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                {t("common.delete")}
-              </button>
-            </div>
-            <div className="mb-4 flex gap-2">
-              <select
-                value={addId}
-                onChange={(event) => setAddId(event.target.value)}
-                className="min-w-0 flex-1 rounded-xl border border-white/8 bg-black/35 px-3 py-2 text-sm text-white outline-none"
-              >
-                <option value="">{t("playlists.addTrack")}</option>
-                {tracks.map((track) => (
-                  <option key={track.id} value={track.id}>
-                    {track.artist} — {track.title}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!addId) return;
-                  void addToPlaylist(selected.id, addId).then((library) => {
-                    applyLibrary(library);
-                    setAddId("");
-                  });
-                }}
-                className="press rounded-xl bg-accent px-4 text-sm font-semibold text-white"
-              >
-                {t("common.add")}
-              </button>
-            </div>
-            {listed.map((track, index) => (
-              <div key={track.id} className="group relative">
-                <TrackRow track={track} index={index} context={listed} />
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => void removeFromPlaylist(selected.id, track.id).then(applyLibrary)}
-                  className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-lg bg-black/60 px-2 py-1 text-[11px] text-white/60 hover:text-white group-hover:block"
+                  onClick={playAll}
+                  disabled={!listed.length}
+                  className="press inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
                 >
-                  {t("playlists.remove")}
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                  {t("playlists.playAll")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void deletePlaylist(selected.id).then(applyLibrary);
+                  }}
+                  className="press inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/70 hover:bg-white/10 hover:text-white"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {t("common.delete")}
                 </button>
               </div>
-            ))}
+            </div>
+
+            <div className="mb-4 flex flex-col gap-2 sm:flex-row">
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/35" />
+                <input
+                  value={trackQuery}
+                  onChange={(e) => setTrackQuery(e.target.value)}
+                  onFocus={() => setAddOpen(true)}
+                  placeholder={t("playlists.addHint")}
+                  className="w-full rounded-xl border border-white/8 bg-black/25 py-2 pl-8 pr-8 text-sm text-white outline-none transition focus:border-white/20"
+                />
+                {trackQuery && (
+                  <button
+                    type="button"
+                    onClick={() => { setTrackQuery(""); setAddOpen(false); }}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-white/40 hover:text-white"
+                    aria-label="clear"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+              <div className="text-[11px] self-center text-white/35">
+                {listed.length ? `${filteredListed.length}/${listed.length}` : ""}
+              </div>
+            </div>
+
+            {addOpen && trackQuery.trim() && addCandidates.length > 0 && (
+              <div className="surface mb-4 overflow-hidden rounded-xl">
+                <div className="border-b border-white/6 px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-white/35">
+                  {t("playlists.addTrack")}
+                </div>
+                <div className="max-h-48 overflow-y-auto">
+                  {addCandidates.map((track) => (
+                    <button
+                      key={track.id}
+                      type="button"
+                      onClick={() => {
+                        void addToPlaylist(selected.id, track.id).then((library) => {
+                          applyLibrary(library);
+                        });
+                      }}
+                      className="flex w-full items-center gap-3 px-3 py-2 text-left transition hover:bg-white/6"
+                    >
+                      <CoverArt coverPath={track.coverPath} alt={track.title} className="h-8 w-8 shrink-0 rounded-md" />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-xs text-white/85">{track.title}</div>
+                        <div className="truncate text-[11px] text-white/40">{track.artist}</div>
+                      </div>
+                      <Plus className="h-3.5 w-3.5 shrink-0 text-accent" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {filteredListed.length === 0 ? (
+              <div className="surface rounded-2xl border-dashed px-6 py-14 text-center">
+                <ListMusic className="mx-auto h-7 w-7 text-white/20" />
+                <p className="mt-3 text-sm text-sc-muted">
+                  {listed.length === 0 ? t("playlists.empty") : t("playlists.noMatch")}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-1">
+                {filteredListed.map((track, index) => (
+                  <div key={track.id} className="group relative">
+                    <TrackRow track={track} index={index} context={filteredListed} />
+                    <button
+                      type="button"
+                      onClick={() => void removeFromPlaylist(selected.id, track.id).then(applyLibrary)}
+                      className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-lg bg-black/70 px-2 py-1 text-[11px] text-white/65 hover:text-white group-hover:block"
+                    >
+                      {t("playlists.remove")}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </>
         )}
       </div>
