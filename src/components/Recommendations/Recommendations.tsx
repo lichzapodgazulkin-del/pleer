@@ -146,13 +146,24 @@ export function Recommendations() {
     setNonce((n) => n + 1);
   }, [tracks.length]);
 
-  const seed = useMemo(() => {
-    if (current) return current;
-    const liked = tracks.filter((tr) => tr.liked);
-    if (liked.length) return liked[hashSeed(String(tracks.length)) % liked.length];
-    const played = [...tracks].sort((a, b) => b.playCount - a.playCount)[0];
-    return played ?? tracks[0] ?? null;
-  }, [current, tracks]);
+  const [seedId, setSeedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!tracks.length) { setSeedId(null); return; }
+    setSeedId((prev) => {
+      if (prev && tracks.some((t) => t.id === prev)) return prev;
+      if (current) return current.id;
+      const liked = tracks.filter((tr) => tr.liked);
+      if (liked.length) return liked[hashSeed(String(tracks.length)) % liked.length].id;
+      const played = [...tracks].sort((a, b) => b.playCount - a.playCount)[0];
+      return (played ?? tracks[0]).id;
+    });
+  }, [tracks, current?.id]);
+
+  const seed = useMemo(
+    () => tracks.find((t) => t.id === seedId) ?? current ?? tracks[0] ?? null,
+    [tracks, seedId, current],
+  );
 
   const vibeMix = useMemo(() => pickVibeTracks(tracks, seed, 14, nonce), [tracks, seed, nonce]);
 
@@ -218,6 +229,7 @@ export function Recommendations() {
               <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
                 <div className="relative w-[180px] shrink-0 self-center sm:self-auto">
                   <CoverArt
+                    key={hero.id}
                     coverPath={hero.coverPath}
                     alt={hero.title}
                     className="aspect-square w-[180px] rounded-2xl shadow-cover"

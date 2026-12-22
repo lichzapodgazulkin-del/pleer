@@ -46,11 +46,11 @@ export function Playlists() {
 
   const filteredListed = useMemo(() => {
     const q = trackQuery.trim().toLowerCase();
-    if (!q) return listed;
+    if (!q || addOpen) return listed;
     return listed.filter((track) =>
       [track.title, track.artist, track.album].some((v) => v.toLowerCase().includes(q)),
     );
-  }, [listed, trackQuery]);
+  }, [listed, trackQuery, addOpen]);
 
   const addCandidates = useMemo(() => {
     if (!selected) return [];
@@ -60,7 +60,7 @@ export function Playlists() {
       .filter((track) =>
         !q || [track.title, track.artist, track.album].some((v) => v.toLowerCase().includes(q)),
       )
-      .slice(0, 30);
+      .slice(0, 60);
   }, [tracks, selected, trackQuery]);
 
   const onCreate = async () => {
@@ -229,12 +229,12 @@ export function Playlists() {
               </div>
             </div>
 
-            <div className="mb-4 flex flex-col gap-2 sm:flex-row">
+            <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
               <div className="relative min-w-0 flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/35" />
                 <input
                   value={trackQuery}
-                  onChange={(e) => setTrackQuery(e.target.value)}
+                  onChange={(e) => { setTrackQuery(e.target.value); setAddOpen(true); }}
                   onFocus={() => setAddOpen(true)}
                   placeholder={t("playlists.addHint")}
                   className="w-full rounded-xl border border-white/8 bg-black/25 py-2 pl-8 pr-8 text-sm text-white outline-none transition focus:border-white/20"
@@ -242,7 +242,7 @@ export function Playlists() {
                 {trackQuery && (
                   <button
                     type="button"
-                    onClick={() => { setTrackQuery(""); setAddOpen(false); }}
+                    onClick={() => { setTrackQuery(""); }}
                     className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-white/40 hover:text-white"
                     aria-label="clear"
                   >
@@ -250,36 +250,57 @@ export function Playlists() {
                   </button>
                 )}
               </div>
-              <div className="text-[11px] self-center text-white/35">
+              <button
+                type="button"
+                onClick={() => setAddOpen((v) => !v)}
+                className={`press inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs transition ${
+                  addOpen ? "border-accent/40 bg-accent/15 text-white" : "border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                {t("common.add")}
+              </button>
+              <div className="text-[11px] text-white/35 tabular-nums">
                 {listed.length ? `${filteredListed.length}/${listed.length}` : ""}
               </div>
             </div>
 
-            {addOpen && trackQuery.trim() && addCandidates.length > 0 && (
-              <div className="surface mb-4 overflow-hidden rounded-xl">
-                <div className="border-b border-white/6 px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-white/35">
-                  {t("playlists.addTrack")}
+            {addOpen && (
+              <div className="surface mb-4 overflow-hidden rounded-2xl border border-white/8">
+                <div className="flex items-center justify-between border-b border-white/6 px-3 py-2">
+                  <div className="text-[10px] uppercase tracking-[0.16em] text-white/35">
+                    {t("playlists.addTrack")}
+                  </div>
+                  <span className="text-[10px] text-white/30">{addCandidates.length}</span>
                 </div>
-                <div className="max-h-48 overflow-y-auto">
-                  {addCandidates.map((track) => (
-                    <button
-                      key={track.id}
-                      type="button"
-                      onClick={() => {
-                        void addToPlaylist(selected.id, track.id).then((library) => {
-                          applyLibrary(library);
-                        });
-                      }}
-                      className="flex w-full items-center gap-3 px-3 py-2 text-left transition hover:bg-white/6"
-                    >
-                      <CoverArt coverPath={track.coverPath} alt={track.title} className="h-8 w-8 shrink-0 rounded-md" />
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-xs text-white/85">{track.title}</div>
-                        <div className="truncate text-[11px] text-white/40">{track.artist}</div>
-                      </div>
-                      <Plus className="h-3.5 w-3.5 shrink-0 text-accent" />
-                    </button>
-                  ))}
+                <div className="max-h-72 overflow-y-auto p-2">
+                  {addCandidates.length === 0 ? (
+                    <p className="px-2 py-6 text-center text-xs text-white/35">{t("library.noResults")}</p>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                      {addCandidates.map((track) => (
+                        <button
+                          key={track.id}
+                          type="button"
+                          onClick={() => {
+                            void addToPlaylist(selected.id, track.id).then((library) => {
+                              applyLibrary(library);
+                            });
+                          }}
+                          className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition hover:bg-white/7"
+                        >
+                          <CoverArt coverPath={track.coverPath} alt={track.title} className="h-10 w-10 shrink-0 rounded-lg" />
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-xs font-medium text-white/90">{track.title}</div>
+                            <div className="truncate text-[11px] text-white/40">{track.artist}</div>
+                          </div>
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
+                            <Plus className="h-3.5 w-3.5" />
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
