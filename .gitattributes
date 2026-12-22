@@ -1,0 +1,12 @@
+﻿src/** linguist-vendored
+src-tauri/** linguist-vendored
+public/** linguist-vendored
+dist/** linguist-vendored
+index.html linguist-vendored
+package.json linguist-vendored
+package-lock.json linguist-vendored
+postcss.config.js linguist-vendored
+tailwind.config.js linguist-vendored
+tsconfig.json linguist-vendored
+tsconfig.node.json linguist-vendored
+vite.config.ts linguist-vendored
