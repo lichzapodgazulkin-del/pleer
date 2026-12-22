@@ -14,7 +14,18 @@ export function CoverArt({ coverPath, alt, className = "" }: Props) {
       className={`relative overflow-hidden bg-gradient-to-br from-[#3a2218] to-[#1a1a1e] ${className}`}
     >
       {src ? (
-        <img src={src} alt={alt} className="h-full w-full object-cover" draggable={false} />
+        <img
+          key={src}
+          src={src}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover"
+          draggable={false}
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
+        />
       ) : (
         <div className="flex h-full w-full items-center justify-center text-sc-orange/80">
           <Music2 className="h-[42%] w-[42%]" />

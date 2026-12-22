@@ -4,7 +4,7 @@ import { useLibraryStore } from "../../store/libraryStore";
 import { usePlayerStore } from "../../store/playerStore";
 import { addToPlaylist, createPlaylist, deletePlaylist, removeFromPlaylist } from "../../lib/tauri";
 import { useT } from "../../lib/i18n";
-import { TrackRow } from "../Library/TrackRow";
+
 import { CoverArt } from "../CoverArt";
 
 type SortKey = "recent" | "name" | "count";
@@ -292,14 +292,34 @@ export function Playlists() {
                 </p>
               </div>
             ) : (
-              <div className="space-y-1">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
                 {filteredListed.map((track, index) => (
-                  <div key={track.id} className="group relative">
-                    <TrackRow track={track} index={index} context={filteredListed} />
+                  <div key={track.id} className="group surface relative overflow-hidden rounded-2xl border border-white/6 transition hover:bg-white/[0.07]">
+                    <button
+                      type="button"
+                      onClick={() => playTrack(track, filteredListed)}
+                      className="block w-full text-left"
+                    >
+                      <div className="relative aspect-square w-full overflow-hidden bg-black/30">
+                        <CoverArt coverPath={track.coverPath} alt={track.title} className="h-full w-full transition duration-300 group-hover:scale-[1.03]" />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-70" />
+                        <div className="pointer-events-none absolute bottom-2 left-2 rounded-md bg-black/55 px-1.5 py-0.5 text-[10px] tabular-nums text-white/80">
+                          {index + 1}
+                        </div>
+                        <div className="pointer-events-none absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full bg-accent text-white opacity-0 shadow-lg transition group-hover:opacity-100">
+                          <Play className="ml-0.5 h-4 w-4 fill-current" />
+                        </div>
+                      </div>
+                      <div className="p-3">
+                        <div className="truncate text-sm font-semibold text-white">{track.title}</div>
+                        <div className="mt-0.5 truncate text-xs text-sc-muted">{track.artist}</div>
+                      </div>
+                    </button>
                     <button
                       type="button"
                       onClick={() => void removeFromPlaylist(selected.id, track.id).then(applyLibrary)}
-                      className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-lg bg-black/70 px-2 py-1 text-[11px] text-white/65 hover:text-white group-hover:block"
+                      className="absolute right-2 top-2 rounded-lg bg-black/65 px-2 py-1 text-[10px] text-white/70 opacity-0 backdrop-blur transition hover:text-white group-hover:opacity-100"
+                      title={t("playlists.remove")}
                     >
                       {t("playlists.remove")}
                     </button>
