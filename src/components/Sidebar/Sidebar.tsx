@@ -1,4 +1,4 @@
-import { Disc3, Heart, Library as LibraryIcon, ListMusic, ListVideo, Settings } from "lucide-react";
+import { Disc3, Heart, Library as LibraryIcon, ListMusic, Settings } from "lucide-react";
 import { useLibraryStore } from "../../store/libraryStore";
 import { useT } from "../../lib/i18n";
 import type { ViewId } from "../../types";
@@ -7,7 +7,6 @@ const items: Array<{ id: ViewId; label: string; icon: typeof LibraryIcon }> = [
   { id: "library", label: "nav.library", icon: LibraryIcon },
   { id: "recommendations", label: "nav.recommendations", icon: Heart },
   { id: "playlists", label: "nav.playlists", icon: ListMusic },
-  { id: "queue", label: "nav.queue", icon: ListVideo },
   { id: "favorites", label: "nav.favorites", icon: Heart },
 ];
 

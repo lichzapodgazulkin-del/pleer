@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ListMusic, Music2, Play, Plus, Search, Trash2, X } from "lucide-react";
+import { ListMusic, Music2, Play, Plus, Search, Trash2 } from "lucide-react";
 import { useLibraryStore } from "../../store/libraryStore";
 import { usePlayerStore } from "../../store/playerStore";
 import { addToPlaylist, createPlaylist, deletePlaylist, removeFromPlaylist } from "../../lib/tauri";
@@ -23,6 +23,7 @@ export function Playlists() {
   const [trackQuery, setTrackQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("recent");
   const [addOpen, setAddOpen] = useState(false);
+  const [suggestionSeed, setSuggestionSeed] = useState(0);
 
   const selected = playlists.find((p) => p.id === selectedPlaylistId) ?? playlists[0] ?? null;
 
@@ -55,13 +56,18 @@ export function Playlists() {
   const addCandidates = useMemo(() => {
     if (!selected) return [];
     const q = trackQuery.trim().toLowerCase();
-    return tracks
+    const pool = tracks
       .filter((track) => !selected.trackIds.includes(track.id))
       .filter((track) =>
         !q || [track.title, track.artist, track.album].some((v) => v.toLowerCase().includes(q)),
-      )
-      .slice(0, 60);
-  }, [tracks, selected, trackQuery]);
+      );
+    const score = (id: string) => {
+      let h = suggestionSeed;
+      for (let i = 0; i < id.length; i += 1) h = (h * 33 + id.charCodeAt(i)) | 0;
+      return Math.abs(h);
+    };
+    return [...pool].sort((a, b) => score(a.id) - score(b.id)).slice(0, 3);
+  }, [tracks, selected, trackQuery, suggestionSeed]);
 
   const onCreate = async () => {
     const trimmed = name.trim();
@@ -229,55 +235,50 @@ export function Playlists() {
               </div>
             </div>
 
-            <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-              <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/35" />
-                <input
-                  value={trackQuery}
-                  onChange={(e) => { setTrackQuery(e.target.value); setAddOpen(true); }}
-                  onFocus={() => setAddOpen(true)}
-                  placeholder={t("playlists.addHint")}
-                  className="w-full rounded-xl border border-white/8 bg-black/25 py-2 pl-8 pr-8 text-sm text-white outline-none transition focus:border-white/20"
-                />
-                {trackQuery && (
-                  <button
-                    type="button"
-                    onClick={() => { setTrackQuery(""); }}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-white/40 hover:text-white"
-                    aria-label="clear"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
+            <div className="mb-4 flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setAddOpen((v) => !v)}
-                className={`press inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs transition ${
-                  addOpen ? "border-accent/40 bg-accent/15 text-white" : "border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
+                onClick={() => { setAddOpen((v) => !v); setSuggestionSeed((n) => n + 1); }}
+                className={`press inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm transition ${
+                  addOpen ? "border-accent/40 bg-accent/15 text-white" : "border-white/10 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <Plus className="h-3.5 w-3.5" />
-                {t("common.add")}
+                <Plus className="h-4 w-4" />
+                {t("playlists.addTrack")}
               </button>
               <div className="text-[11px] text-white/35 tabular-nums">
-                {listed.length ? `${filteredListed.length}/${listed.length}` : ""}
+                {t("playlists.count", { count: listed.length })}
               </div>
             </div>
 
             {addOpen && (
               <div className="surface mb-4 overflow-hidden rounded-2xl border border-white/8">
-                <div className="flex items-center justify-between border-b border-white/6 px-3 py-2">
-                  <div className="text-[10px] uppercase tracking-[0.16em] text-white/35">
-                    {t("playlists.addTrack")}
+                <div className="flex items-center gap-2 border-b border-white/6 p-3">
+                  <div className="relative min-w-0 flex-1">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/35" />
+                    <input
+                      value={trackQuery}
+                      onChange={(e) => setTrackQuery(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") setSuggestionSeed((n) => n + 1); }}
+                      placeholder={t("playlists.addHint")}
+                      className="w-full rounded-xl border border-white/8 bg-black/25 py-2 pl-8 pr-3 text-sm text-white outline-none transition focus:border-white/20"
+                    />
                   </div>
-                  <span className="text-[10px] text-white/30">{addCandidates.length}</span>
+                  <button
+                    type="button"
+                    onClick={() => setSuggestionSeed((n) => n + 1)}
+                    className="press inline-flex items-center gap-2 rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-white"
+                    title={t("nav.search")}
+                  >
+                    <Search className="h-3.5 w-3.5" />
+                    {t("nav.search")}
+                  </button>
                 </div>
-                <div className="max-h-72 overflow-y-auto p-2">
+                <div className="p-2">
                   {addCandidates.length === 0 ? (
                     <p className="px-2 py-6 text-center text-xs text-white/35">{t("library.noResults")}</p>
                   ) : (
-                    <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-1">
                       {addCandidates.map((track) => (
                         <button
                           key={track.id}
@@ -286,16 +287,17 @@ export function Playlists() {
                             void addToPlaylist(selected.id, track.id).then((library) => {
                               applyLibrary(library);
                             });
+                            setSuggestionSeed((n) => n + 1);
                           }}
                           className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition hover:bg-white/7"
                         >
                           <CoverArt coverPath={track.coverPath} alt={track.title} className="h-10 w-10 shrink-0 rounded-lg" />
                           <div className="min-w-0 flex-1">
-                            <div className="truncate text-xs font-medium text-white/90">{track.title}</div>
+                            <div className="truncate text-sm font-medium text-white/90">{track.title}</div>
                             <div className="truncate text-[11px] text-white/40">{track.artist}</div>
                           </div>
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
-                            <Plus className="h-3.5 w-3.5" />
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
+                            <Plus className="h-4 w-4" />
                           </span>
                         </button>
                       ))}

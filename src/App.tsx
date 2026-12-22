@@ -12,7 +12,7 @@ import { PlayerBar } from "./components/Player/PlayerBar";
 import { Library } from "./components/Library/Library";
 import { Recommendations } from "./components/Recommendations/Recommendations";
 import { Playlists } from "./components/Playlists/Playlists";
-import { Queue } from "./components/Queue/Queue";
+
 import { Favorites } from "./components/Favorites/Favorites";
 import { NowPlaying } from "./components/NowPlaying/NowPlaying";
 import { Settings } from "./components/Settings/Settings";
@@ -162,7 +162,6 @@ export default function App() {
           {view === "library" && <Library />}
           {view === "recommendations" && <Recommendations />}
           {view === "playlists" && <Playlists />}
-          {view === "queue" && <Queue />}
           {view === "favorites" && <Favorites />}
           {view === "nowplaying" && <NowPlaying />}
           {view === "settings" && <Settings />}

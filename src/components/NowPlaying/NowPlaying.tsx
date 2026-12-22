@@ -24,9 +24,6 @@ export function NowPlaying() {
   const current = usePlayerStore((s) => s.current);
   const currentTime = usePlayerStore((s) => s.currentTime);
   const duration = usePlayerStore((s) => s.duration);
-  const queue = usePlayerStore((s) => s.queue);
-  const queueIndex = usePlayerStore((s) => s.queueIndex);
-  const playAtIndex = usePlayerStore((s) => s.playAtIndex);
   const setView = useLibraryStore((s) => s.setView);
   const volume = useSettingsStore((s) => s.volume);
   const muted = useSettingsStore((s) => s.muted);
@@ -57,7 +54,6 @@ export function NowPlaying() {
   const total = duration || current.durationMs / 1000;
   const percent = Math.round((muted ? 0 : volume) * 100);
   const ambientBlurPx = backgroundBlur * 0.55;
-  const upcoming = queue.slice(queueIndex + 1, queueIndex + 10);
 
   return (
     <section className="relative h-full animate-fadein overflow-y-auto">
@@ -253,43 +249,6 @@ export function NowPlaying() {
           </button>
         </div>
 
-        <div className="glass mt-5 w-full max-w-[620px] rounded-2xl p-4">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-[11px] uppercase tracking-[0.2em] text-white/45">
-              {t("np.queue.hint")}
-            </span>
-            <span className="text-[11px] tabular-nums text-white/40">
-              {Math.max(0, queue.length - queueIndex - 1)}
-            </span>
-          </div>
-          {upcoming.length === 0 ? (
-            <p className="py-3 text-center text-xs text-white/35">{t("queue.empty")}</p>
-          ) : (
-            <div className="max-h-[180px] space-y-1 overflow-y-auto pr-1">
-              {upcoming.map((track, offset) => {
-                const index = queueIndex + 1 + offset;
-                return (
-                  <button
-                    key={`${track.id}-${index}`}
-                    type="button"
-                    onClick={() => playAtIndex(index)}
-                    className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition hover:bg-white/8"
-                  >
-                    <CoverArt
-                      coverPath={track.coverPath}
-                      alt={track.title}
-                      className="h-8 w-8 shrink-0 rounded-md"
-                    />
-                    <span className="min-w-0 flex-1 truncate text-xs text-white/80">{track.title}</span>
-                    <span className="min-w-0 max-w-[40%] truncate text-[11px] text-white/45">
-                      {track.artist}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
       </div>
     </section>
   );

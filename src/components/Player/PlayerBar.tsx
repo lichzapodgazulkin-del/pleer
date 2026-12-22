@@ -6,7 +6,6 @@ import { useSettingsStore } from "../../store/settingsStore";
 import { useLibraryStore } from "../../store/libraryStore";
 import { Popover, Slider } from "../common/Controls";
 import { EqualizerPanel } from "./EqualizerPanel";
-import { QueuePanel } from "./QueuePanel";
 import { LyricsPanel } from "./LyricsPanel";
 import { OutputPanel } from "./OutputPanel";
 import {
@@ -19,7 +18,6 @@ import {
   OutputButton,
   PlayButton,
   PrevButton,
-  QueueButton,
   RepeatButton,
   ShuffleButton,
 } from "./Transport";
@@ -135,13 +133,6 @@ export function PlayerBar({ seek, skip }: Props) {
 
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1">
           <div className="hidden items-center xl:flex">
-            <Popover
-              align="center"
-              width="w-[400px]"
-              trigger={({ toggle }) => <QueueButton onClick={toggle} />}
-            >
-              {() => <QueuePanel />}
-            </Popover>
             <Popover
               align="center"
               width="w-[380px]"
